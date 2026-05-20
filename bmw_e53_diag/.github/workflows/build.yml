@@ -1,0 +1,52 @@
+name: Kemosabe X5 .exe Build
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Setup Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pyinstaller
+
+    - name: Build .exe
+      run: pyinstaller --clean --noconfirm kemosabe_x5.spec
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: KemosabeX5-Windows
+        path: dist/KemosabeX5.exe
+        if-no-files-found: error
+
+    - name: Release on tag
+      if: startsWith(github.ref, 'refs/tags/v')
+      uses: softprops/action-gh-release@v2
+      with:
+        files: dist/KemosabeX5.exe
+        body: |
+          Kemosabe X5 — BMW E53 Teşhis Uygulaması
+          
+          Windows için tek dosya executable. USB belleğe kopyalayıp herhangi bir Windows 10/11 makinede çalıştırabilirsiniz.
+          
+          ## Kurulum
+          1. KemosabeX5.exe dosyasını indirin
+          2. K+DCAN kullanıyorsanız FTDI sürücüsünü kurun
+          3. Adaptörü araca takın, kontağı açın
+          4. Programı çalıştırın
