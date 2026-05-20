@@ -8,12 +8,16 @@ Tek dosya Windows uygulaması — USB belleğe kopyalayıp herhangi bir Windows 
 
 ## ✨ Özellikler
 
-- **18+ E53 modülü desteği:** DME (M54/M62/N62/M57), EGS (5HP19/5HP24/6HP26), VGSG transfer kutusu, DSC, SRS, IKE, LCM, GM, EWS, IHKA, EHC, PDC, NAVI, Radyo
+- **🚗 4 Araç profili:** BMW X5 E53 (SUV), 3-Serisi E46, 5-Serisi E39, 5-Serisi E60/E61 — başlangıçta seçim, çalışırken değiştirilebilir
+- **70+ modül desteği toplam** (her araçta 16-20 modül): DME (M52/M54/N62/MS41-45/ME7-9), DDE (M47/M57), EGS (5HP19/24/30, 6HP19/26), VGSG, SMG, DSC, SRS, IKE, LCM, GM, EWS/CAS, IHKA, EHC, PDC, NAVI, Radyo, JBE
 - **Arıza kodu (DTC) okuma/silme** — Türkçe açıklama veritabanı ile
 - **Canlı veri okuma** — motor (RPM, sıcaklık, MAF, lambda, VANOS, tekleme), şanzıman (yağ sıcaklığı, türbin devri, vites), ABS (teker hızları, direksiyon açısı)
-- **Aktif testler:** DISA klape, VANOS solenoid, soğutma fanı, ikincil hava pompası (SAP), elektrikli su pompası (EWP), DSC pre-charge pompa
+- **Gerçek zamanlı grafik** — pyqtgraph ile çoklu PID çizimi (10 renk)
+- **Canlı veri CSV kayıt motoru** — başlat/durdur, kullanıcı seçtiği yere CSV
+- **DTC + CBS raporları** — CSV dışa aktarma (Excel uyumlu UTF-8 BOM)
+- **CBS / Servis yönetimi** — yağ servisi, inspection, fren balatası ön/arka, fren hidroliği, mikrofiltre, egzoz, TÜV — oku/sıfırla/manuel km+gün yaz
+- **Aktif testler:** DISA, VANOS, fan, ikincil hava pompası (SAP), elektrikli su pompası (EWP), DSC pre-charge, EGS adapt reset
 - **Adaptasyon sıfırlama:** motor (MAF/lambda/rölanti), şanzıman (vites geçiş öğrenmesi)
-- **Servis (CBS) sıfırlama** — yağ servisi ve inspection
 - **İki adaptör desteği:** K+DCAN USB kablo (FTDI) **veya** Bluetooth/USB ELM327
 - **Koyu otomotiv arayüz** — tamamen Türkçe
 

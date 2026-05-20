@@ -10,10 +10,11 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QFont
 
-from src.data.e53_modules import E53_MODULES
+from src.data.vehicles import get_profile, list_profiles
 from src.modules.base import Module
 from src.ui.connection_dialog import ConnectionDialog
 from src.ui.module_tab import ModuleTab
+from src.ui.vehicle_select import VehicleSelectDialog
 from src.protocol.elm327 import ELM327Transport
 from src.protocol.kdcan import KDCANTransport
 
@@ -21,17 +22,19 @@ logger = logging.getLogger(__name__)
 
 
 class MainWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, initial_vehicle_code: str = "E53"):
         super().__init__()
-        self.setWindowTitle("Kemosabe X5 — BMW E53 Teşhis Merkezi")
+        self.setWindowTitle("Kemosabe X5 — BMW E-Serisi Teşhis Merkezi")
         self.resize(1400, 850)
 
         self.transport = None
         self.transport_type = None
         self.transport_port = None
-        self.module_tabs = {}  # short -> ModuleTab
+        self.module_tabs = {}
+        self.current_profile = get_profile(initial_vehicle_code) or get_profile("E53")
 
         self._build_ui()
+        self._apply_profile()
         self._update_connection_state()
 
     def _build_ui(self):
@@ -53,12 +56,18 @@ class MainWindow(QMainWindow):
         title_block = QVBoxLayout()
         title = QLabel("KEMOSABE X5")
         title.setObjectName("title")
-        subtitle = QLabel("BMW E53 ‹ Profesyonel Teşhis Sistemi ›")
-        subtitle.setObjectName("subtitle")
+        self.subtitle_label = QLabel("‹ Profesyonel Teşhis Sistemi ›")
+        self.subtitle_label.setObjectName("subtitle")
         title_block.addWidget(title)
-        title_block.addWidget(subtitle)
+        title_block.addWidget(self.subtitle_label)
         banner_lay.addLayout(title_block)
         banner_lay.addStretch(1)
+
+        # Araç değiştirme butonu
+        self.btn_vehicle = QPushButton("Araç")
+        self.btn_vehicle.setMinimumWidth(160)
+        self.btn_vehicle.clicked.connect(self.change_vehicle)
+        banner_lay.addWidget(self.btn_vehicle)
 
         # Bağlantı kontrol
         self.btn_connect = QPushButton("Araca Bağlan")
@@ -85,11 +94,6 @@ class MainWindow(QMainWindow):
 
         self.module_list = QListWidget()
         self.module_list.setMinimumWidth(280)
-        for key, info in E53_MODULES.items():
-            item = QListWidgetItem(info["name"])
-            item.setData(Qt.ItemDataRole.UserRole, key)
-            item.setToolTip(info["description"])
-            self.module_list.addItem(item)
         self.module_list.itemDoubleClicked.connect(self.on_module_open)
         left_lay.addWidget(self.module_list, 1)
 
@@ -138,13 +142,13 @@ class MainWindow(QMainWindow):
         v.setContentsMargins(48, 36, 48, 36)
         v.setSpacing(16)
 
-        big = QLabel("HOŞ GELDİNİZ")
-        big.setStyleSheet("color: #d4861f; font-size: 28pt; font-weight: 800; letter-spacing: 4px;")
-        v.addWidget(big)
+        self.welcome_title = QLabel("HOŞ GELDİNİZ")
+        self.welcome_title.setStyleSheet("color: #d4861f; font-size: 28pt; font-weight: 800; letter-spacing: 4px;")
+        v.addWidget(self.welcome_title)
 
-        sub = QLabel("BMW X5 E53 (1999–2006) için Türkçe tam modül teşhisi")
-        sub.setStyleSheet("color: #e8eef2; font-size: 12pt;")
-        v.addWidget(sub)
+        self.welcome_sub = QLabel("")
+        self.welcome_sub.setStyleSheet("color: #e8eef2; font-size: 12pt;")
+        v.addWidget(self.welcome_sub)
 
         sep = QFrame()
         sep.setFrameShape(QFrame.Shape.HLine)
@@ -164,33 +168,78 @@ class MainWindow(QMainWindow):
         steps.setTextFormat(Qt.TextFormat.RichText)
         v.addWidget(steps)
 
-        feature_label = QLabel("DESTEKLENEN MODÜLLER")
-        feature_label.setObjectName("section")
-        v.addWidget(feature_label)
+        self.modules_label = QLabel("DESTEKLENEN MODÜLLER")
+        self.modules_label.setObjectName("section")
+        v.addWidget(self.modules_label)
 
-        # Modül kartları (özet)
-        modules_text = "<table style='color:#e8eef2;'>"
-        for info in list(E53_MODULES.values())[:14]:
-            modules_text += (
-                f"<tr><td style='color:#d4861f; padding:4px 16px 4px 0;'>▸ {info['short']:<6}</td>"
-                f"<td style='padding:4px 8px;'>{info['name']}</td></tr>"
-            )
-        modules_text += "</table>"
-        modules_lbl = QLabel(modules_text)
-        modules_lbl.setTextFormat(Qt.TextFormat.RichText)
-        v.addWidget(modules_lbl)
+        self.modules_lbl = QLabel("")
+        self.modules_lbl.setTextFormat(Qt.TextFormat.RichText)
+        v.addWidget(self.modules_lbl)
 
         v.addStretch(1)
 
         warn = QLabel(
             "⚠  Kemosabe X5 BMW AG ile ilişkili değildir. INPA/ISTA tescilli yazılımlar olup bu uygulamada kullanılmamıştır. "
-            "Açık kaynak KWP2000 (ISO 14230) standardı ve topluluk tarafından dokümante edilmiş E53 modül bilgileri kullanılır."
+            "Açık kaynak KWP2000 (ISO 14230) standardı ve topluluk tarafından dokümante edilmiş modül bilgileri kullanılır."
         )
         warn.setStyleSheet("color: #6b7882; font-size: 9pt; padding-top: 16px; border-top: 1px solid #2a333a;")
         warn.setWordWrap(True)
         v.addWidget(warn)
 
         return w
+
+    def _apply_profile(self):
+        """Profil değiştiğinde modül listesi, başlık ve hoş geldin ekranını yenile."""
+        prof = self.current_profile
+        # Banner
+        self.subtitle_label.setText(f"{prof['ikon']}  {prof['ad']}  ‹ {prof['yillar']} ›")
+        self.btn_vehicle.setText(f"Araç: {prof['code']}")
+        self.setWindowTitle(f"Kemosabe X5 — {prof['ad']} Teşhis Merkezi")
+
+        # Modül listesi
+        self.module_list.clear()
+        for key, info in prof["modules"].items():
+            item = QListWidgetItem(info["name"])
+            item.setData(Qt.ItemDataRole.UserRole, key)
+            item.setToolTip(info.get("description", ""))
+            self.module_list.addItem(item)
+
+        # Welcome
+        self.welcome_sub.setText(
+            f"{prof['ad']} ({prof['yillar']}) için Türkçe tam modül teşhisi"
+        )
+        modules_text = "<table style='color:#e8eef2;'>"
+        for info in list(prof["modules"].values())[:14]:
+            modules_text += (
+                f"<tr><td style='color:#d4861f; padding:4px 16px 4px 0;'>▸ {info['short']:<6}</td>"
+                f"<td style='padding:4px 8px;'>{info['name']}</td></tr>"
+            )
+        modules_text += "</table>"
+        self.modules_lbl.setText(modules_text)
+
+    def change_vehicle(self):
+        """Araç profili değiştir."""
+        # Eğer aktif bağlantı/modül sekmesi varsa uyar
+        if self.module_tabs or self.transport:
+            reply = QMessageBox.question(
+                self, "Onay",
+                "Araç değişikliği aktif tüm modülleri ve bağlantıyı kapatacak. Devam?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+            )
+            if reply != QMessageBox.StandardButton.Yes:
+                return
+            self._disconnect_transport()
+            # Tüm modül sekmelerini kapat
+            for k, tab in list(self.module_tabs.items()):
+                idx = self.tab_widget.indexOf(tab)
+                if idx >= 0:
+                    self.tab_widget.removeTab(idx)
+            self.module_tabs.clear()
+
+        dlg = VehicleSelectDialog(self, current_code=self.current_profile["code"])
+        if dlg.exec() == VehicleSelectDialog.DialogCode.Accepted and dlg.selected_code:
+            self.current_profile = get_profile(dlg.selected_code)
+            self._apply_profile()
 
     # ---------- Bağlantı yönetimi ----------
     def open_connection_dialog(self):
@@ -275,7 +324,7 @@ class MainWindow(QMainWindow):
             return
 
         key = item.data(Qt.ItemDataRole.UserRole)
-        info = E53_MODULES[key]
+        info = self.current_profile["modules"][key]
         short = info["short"]
 
         # Aynı modül zaten açıksa sekmesine git

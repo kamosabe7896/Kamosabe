@@ -1,6 +1,6 @@
 """
 Kemosabe X5 — Ana giriş noktası.
-BMW E53 (1999-2006) için Türkçe teşhis uygulaması.
+BMW E-Serisi (E53, E46, E39, E60) için Türkçe teşhis uygulaması.
 
 Çalıştırma:
     python main.py
@@ -10,11 +10,10 @@ Derleme (Windows .exe):
 """
 import sys
 from PyQt6.QtWidgets import QApplication
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QIcon
 
 from src.utils.logger import setup_logger
 from src.ui.main_window import MainWindow
+from src.ui.vehicle_select import VehicleSelectDialog
 from src.ui.styles import QSS
 
 
@@ -22,13 +21,18 @@ def main():
     logger = setup_logger()
     logger.info("Kemosabe X5 başlatılıyor...")
 
-    # PyQt6 - DPI ölçekleme otomatik (Qt6'da varsayılan)
     app = QApplication(sys.argv)
     app.setApplicationName("Kemosabe X5")
     app.setOrganizationName("Kemosabe")
     app.setStyleSheet(QSS)
 
-    window = MainWindow()
+    # Başlangıçta araç seçimi
+    select_dlg = VehicleSelectDialog()
+    if select_dlg.exec() != VehicleSelectDialog.DialogCode.Accepted or not select_dlg.selected_code:
+        logger.info("Araç seçilmedi, çıkılıyor.")
+        sys.exit(0)
+
+    window = MainWindow(initial_vehicle_code=select_dlg.selected_code)
     window.show()
     sys.exit(app.exec())
 

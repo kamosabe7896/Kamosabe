@@ -28,6 +28,19 @@ tests/              Birim testler (donanım gerektirmez)
 .github/workflows/  Otomatik Windows .exe build
 ```
 
+## Tamamlananlar (Iter 3 — Mayıs 2026)
+- [x] **Çoklu Araç Profili Sistemi** — `src/data/vehicles/` altında profil registry
+- [x] **4 BMW E-serisi profili:**
+  - E53 (X5 SUV, 1999-2006) — 20 modül
+  - E46 (3-Serisi, 1998-2006) — 18 modül (SMG dahil)
+  - E39 (5-Serisi, 1995-2003) — 19 modül (M5 S62 dahil)
+  - E60 (5-Serisi, 2003-2010) — 16 modül (CAS + JBE dahil)
+- [x] **Başlangıçta araç seçim diyaloğu** (ikon + yıl + tip + modül sayısı)
+- [x] **Çalışma sırasında araç değiştirme** — banner'da "Araç" butonu, otomatik temizleme
+- [x] **Dinamik welcome ekranı** — seçilen araca göre modül özeti ve bilgi
+- [x] 26/26 birim test ✓, ruff lint temiz ✓
+- [x] 4 farklı profil için pencere oluşturma testi ✓
+
 ## Tamamlananlar (Iter 2 — Mayıs 2026)
 - [x] **CBS / Servis Yönetimi** — 8 servis türü (Yağ, Inspection, Fren balatası ön/arka, Fren hidroliği, Mikrofiltre, Egzoz, TÜV), oku/sıfırla/manuel yaz
 - [x] **CSV Dışa Aktarma** — DTC, canlı veri kayıtları ve CBS için (UTF-8 BOM, Excel uyumlu)
