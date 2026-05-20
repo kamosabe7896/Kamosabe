@@ -28,6 +28,14 @@ tests/              Birim testler (donanım gerektirmez)
 .github/workflows/  Otomatik Windows .exe build
 ```
 
+## Tamamlananlar (Iter 2 — Mayıs 2026)
+- [x] **CBS / Servis Yönetimi** — 8 servis türü (Yağ, Inspection, Fren balatası ön/arka, Fren hidroliği, Mikrofiltre, Egzoz, TÜV), oku/sıfırla/manuel yaz
+- [x] **CSV Dışa Aktarma** — DTC, canlı veri kayıtları ve CBS için (UTF-8 BOM, Excel uyumlu)
+- [x] **Gerçek zamanlı grafik** — pyqtgraph ile çoklu PID çizimi, checkbox tabanlı seçim, 10 renkli eğri
+- [x] **Canlı veri kayıt motoru** — başlat/durdur, kullanıcı seçtiği yere CSV
+- [x] 18/18 birim test ✓ (CBS encode/decode + CSV format doğrulama dahil)
+- [x] Ruff lint temiz ✓
+
 ## Tamamlananlar (Iter 1 — Mayıs 2026)
 - [x] Proje adı: **Kemosabe X5**
 - [x] KWP2000 protokol motoru (servis 0x10, 0x14, 0x18, 0x1A, 0x21, 0x27, 0x30, 0x31, 0x3E)
